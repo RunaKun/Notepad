@@ -96,6 +96,12 @@ namespace main
                         fileData[top_position] = fileData[top_position].Remove(left_position - 1, 1);
                         left_position--;
                         break;
+                    case ConsoleKey.Enter:
+                        fileData.Insert(top_position+1, fileData[top_position].Substring(left_position));
+                        fileData[top_position] = fileData[top_position].Remove(left_position);
+                        top_position++;
+                        left_position = 0;
+                        break;
                 }
             }
         }
