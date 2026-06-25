@@ -1,6 +1,7 @@
 ﻿using System;
-using System.IO;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 
 namespace main
 {
@@ -8,14 +9,26 @@ namespace main
     {
         static void Main(string[] args)
         {
+            //なんてひどいリスト
+            List<string> POSITIVES = new() {"yes", "y", "Yes", "YES", "Y"};
+            List<string> NEGATIVES = new() { "no", "n", "No", "NO", "N"};
             int left_position = 0;
             int top_position = 0;
             string PATH = "テスト.txt";
             int tmp_postion;
             if (!File.Exists(PATH))
             {
-                Console.WriteLine("Not Found");
-                Environment.Exit(1);
+                Console.Write("ファイルが見つかりません、新しく生成しますか？(y/n): ");
+                string input = Console.ReadLine();
+                if (POSITIVES.Contains(input))
+                {
+                    
+                }
+                else if (NEGATIVES.Contains(input))
+                {
+                    Environment.Exit(0);
+                }
+                
             }
             List<string> fileData;
             fileData = File.ReadAllLines(PATH).ToList();
@@ -51,6 +64,15 @@ namespace main
                     Console.Write(fileData[row]);
                 }
                 ConsoleKeyInfo input = Console.ReadKey(intercept: true);
+                if (input.Modifiers == ConsoleModifiers.Control && input.Key == ConsoleKey.O)
+                {
+                    File.WriteAllLines(PATH, fileData);
+                    left_position = 0;
+                }
+                if (input.Modifiers == ConsoleModifiers.Control && input.Key == ConsoleKey.Q)
+                {
+                    Environment.Exit(0);
+                }
                 switch (input.Key)
                 {
                     case ConsoleKey.UpArrow:
@@ -101,6 +123,13 @@ namespace main
                         fileData[top_position] = fileData[top_position].Remove(left_position);
                         top_position++;
                         left_position = 0;
+                        break;
+                    default:
+                        if (!char.IsControl(input.KeyChar))
+                        {
+                            fileData[top_position] = fileData[top_position].Insert(left_position, input.KeyChar.ToString());
+                            left_position++;
+                        }
                         break;
                 }
             }
