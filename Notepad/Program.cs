@@ -7,35 +7,65 @@ namespace main
 {
     class Program
     {
+        static List<string> set_blank(List<string> fileData)
+        {
+            /*
+             * 空白を入れている理由について
+             * 削除などの操作は選択している文字の一文字後ろを削除する形なので最後尾に空白がないと最後尾の文字を消したり
+             * 最後尾の文字から文字を伸ばしたりできなくなってしまうのでつけました
+             * ファイル保存時に最後尾の空白は削除されます。
+             * またDownArrowの113行目の最後らへんの-1処理もこの空白があるため-1をしないと空白の後ろに行ってしまうのでつけました
+            */
+            if (fileData.Count == 0)
+            {
+                fileData.Add(" "); // リスト内に何もない場合。
+            }
+            else
+            {
+                fileData[fileData.Count - 1] += " "; // 最後の文字を変更できるようにリスト上のみ最後の文字のあとに空白を挿入。
+            }
+            return fileData;
+        }
         static void Main(string[] args)
         {
-            //なんてひどいリスト
-            List<string> POSITIVES = new() {"yes", "y", "Yes", "YES", "Y"};
-            List<string> NEGATIVES = new() { "no", "n", "No", "NO", "N"};
             int left_position = 0;
             int top_position = 0;
-            string PATH = "テスト.txt";
             int tmp_postion;
-            if (!File.Exists(PATH))
+            string path;
+            List<string> fileData;
+            if (args.Length == 0)
+            {
+                Console.Write("pathを入力してください: ");
+                path = Console.ReadLine();
+            }
+            else
+            {
+                path = args[0];
+            }
+            if (!File.Exists(path))
             {
                 Console.Write("ファイルが見つかりません、新しく生成しますか？(y/n): ");
                 string input = Console.ReadLine();
-                if (POSITIVES.Contains(input))
+                if (input.ToLower() == "y")
                 {
-                    
+                    File.WriteAllText(path,"");
                 }
-                else if (NEGATIVES.Contains(input))
+                else if (input.ToLower() == "n")
                 {
                     Environment.Exit(0);
                 }
-                
+                else 
+                {
+                    Console.WriteLine("無効な入力");
+                    Environment.Exit(1);
+                }
             }
-            List<string> fileData;
-            fileData = File.ReadAllLines(PATH).ToList();
+            fileData = File.ReadAllLines(path).ToList();
+            fileData = set_blank(fileData);
             while (true)
             {
                 Console.Clear();
-                for (int row = 0; row < fileData.Count(); row++)
+                for (int row = 0; row < fileData.Count; row++)
                 {
                     string line = fileData[row];
                     if (row == top_position)
@@ -57,19 +87,17 @@ namespace main
                         Console.WriteLine(line);
                     }
                 }
-                Console.Write(top_position + "N" + left_position);
-                Console.WriteLine("");
-                for (int row = 0; row < fileData.Count(); row++)
-                {
-                    Console.Write(fileData[row]);
-                }
                 ConsoleKeyInfo input = Console.ReadKey(intercept: true);
-                if (input.Modifiers == ConsoleModifiers.Control && input.Key == ConsoleKey.O)
-                {
-                    File.WriteAllLines(PATH, fileData);
+                if (input.Modifiers == ConsoleModifiers.Control && input.Key == ConsoleKey.O) // 保存
+                {   
+                    //最後の空白削除
+                    fileData[fileData.Count - 1] = fileData[fileData.Count-1].Remove(fileData[fileData.Count-1].Length-1);
+                    File.WriteAllText(path, string.Join(Environment.NewLine, fileData));
+                    fileData = set_blank(fileData);
                     left_position = 0;
+                    continue;
                 }
-                if (input.Modifiers == ConsoleModifiers.Control && input.Key == ConsoleKey.Q)
+                if (input.Modifiers == ConsoleModifiers.Control && input.Key == ConsoleKey.Q) // 終了
                 {
                     Environment.Exit(0);
                 }
@@ -77,12 +105,12 @@ namespace main
                 {
                     case ConsoleKey.UpArrow:
                         top_position--;
-                        if (top_position < 0) { top_position = 0; }
+                        if (top_position < 0) { left_position = 0; top_position = 0; }
                         if (left_position > fileData[top_position].Length) { left_position = fileData[top_position].Length; }
                         break;
                     case ConsoleKey.DownArrow:
                         top_position++;
-                        if (top_position > fileData.Count() - 1) { top_position = fileData.Count() - 1;}
+                        if (top_position > fileData.Count - 1) { top_position = fileData.Count - 1; left_position = fileData[fileData.Count - 1].Length-1; }
                         if (left_position > fileData[top_position].Length ) { left_position = fileData[top_position].Length ; }
                         break;
                     case ConsoleKey.LeftArrow:
@@ -96,10 +124,10 @@ namespace main
                         break;
                     case ConsoleKey.RightArrow:
                         left_position++;
-                        if (top_position >= fileData.Count() - 1 && left_position >= fileData[top_position].Length) { left_position--; break; }
+                        if (top_position >= fileData.Count - 1 && left_position >= fileData[top_position].Length) { left_position--; break; }
                         if (left_position > fileData[top_position].Length)
                         {
-                            if (top_position > fileData.Count() - 1) { left_position = fileData[top_position].Length; break; }
+                            if (top_position > fileData.Count - 1) { left_position = fileData[top_position].Length; break; }
                             left_position = 0;
                             top_position++;
                         }
